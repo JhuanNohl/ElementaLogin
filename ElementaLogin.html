@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elementa — Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Outfit:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <style>
+    :root {
+      --ink: #f5f5f0;
+      --muted: #9aa0a8;
+      --bg: #050608;
+      --fire: #ff5722;
+      --fire-hi: #ffb300;
+      --water: #2979ff;
+      --water-hi: #80f4ff;
+      --glass: rgba(12, 13, 17, .42);
+      --line: rgba(245, 245, 240, .14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Outfit", system-ui, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block
+    }
+
+    .veil {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(120% 90% at 50% 55%, transparent 40%, rgba(0, 0, 0, .55) 100%)
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 28px 20px
+    }
+
+    .card {
+      width: min(92vw, 392px);
+      padding: 36px 34px 28px;
+      border-radius: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(120%);
+      -webkit-backdrop-filter: blur(18px) saturate(120%);
+      border: 1px solid var(--line);
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 30px 80px -20px rgba(0, 0, 0, .8), 0 0 60px -20px rgba(255, 120, 40, .35), 0 0 60px -20px rgba(40, 140, 255, .35);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -1px;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--fire), var(--water));
+      box-shadow: 0 0 14px 1px rgba(255, 255, 255, .25)
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px
+    }
+
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      letter-spacing: .42em;
+      text-indent: .42em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .eyebrow b {
+      color: var(--fire-hi);
+      font-weight: 500
+    }
+
+    .eyebrow i {
+      font-style: normal;
+      color: var(--water-hi)
+    }
+
+    .wordmark {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: 34px;
+      letter-spacing: .14em;
+      text-indent: .14em;
+      background: linear-gradient(100deg, var(--fire-hi) 0%, #fff 48%, var(--water-hi) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 300
+    }
+
+    .toggle {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0 auto 22px;
+      width: 100%;
+      max-width: 300px;
+      background: rgba(0, 0, 0, .32);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px
+    }
+
+    .toggle .ind {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      bottom: 4px;
+      width: calc((100% - 8px)/3);
+      border-radius: 9px;
+      background: linear-gradient(100deg, var(--fire), var(--water));
+      opacity: .92;
+      will-change: transform;
+      box-shadow: 0 4px 16px -6px rgba(0, 0, 0, .7)
+    }
+
+    .toggle button {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 9px 2px;
+      transition: color .3s
+    }
+
+    .toggle button[aria-pressed="true"] {
+      color: #0b0705;
+      font-weight: 500
+    }
+
+    .toggle button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+      border-radius: 9px
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .field {
+      position: relative
+    }
+
+    label {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 2px 7px
+    }
+
+    .inwrap {
+      position: relative;
+      display: flex;
+      align-items: center
+    }
+
+    input {
+      width: 100%;
+      background: rgba(0, 0, 0, .32);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--ink);
+      font-family: "Outfit", sans-serif;
+      font-size: 15px;
+      padding: 13px 14px;
+      transition: border-color .2s, box-shadow .2s, background .2s
+    }
+
+    input::placeholder {
+      color: rgba(154, 160, 168, .55)
+    }
+
+    input:focus {
+      outline: none;
+      background: rgba(0, 0, 0, .5);
+      border-color: rgba(245, 245, 240, .4);
+      box-shadow: 0 0 0 3px rgba(128, 244, 255, .12), 0 0 22px -6px rgba(255, 120, 40, .4)
+    }
+
+    .peek {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      letter-spacing: .14em;
+      padding: 8px;
+      border-radius: 8px
+    }
+
+    .peek:hover {
+      color: var(--ink)
+    }
+
+    .peek:focus-visible {
+      outline: 2px solid var(--water-hi);
+      outline-offset: 2px
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: -2px 2px 4px
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none
+    }
+
+    .check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--fire);
+      cursor: pointer
+    }
+
+    a.link {
+      color: var(--water-hi);
+      font-size: 12.5px;
+      text-decoration: none;
+      transition: opacity .2s
+    }
+
+    a.link:hover {
+      opacity: .75;
+      text-decoration: underline
+    }
+
+    .msg {
+      min-height: 16px;
+      font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
+      letter-spacing: .04em;
+      color: var(--fire-hi);
+      opacity: 0;
+      transition: opacity .2s;
+      text-align: center
+    }
+
+    .msg.show {
+      opacity: 1
+    }
+
+    .msg.ok {
+      color: var(--water-hi)
+    }
+
+    button.submit {
+      margin-top: 4px;
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      padding: 14px;
+      font-family: "Outfit", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: .02em;
+      color: #0b0705;
+      background: linear-gradient(100deg, var(--fire) 0%, var(--fire-hi) 40%, var(--water-hi) 100%);
+      background-size: 200% 100%;
+      background-position: 0% 0;
+      transition: background-position .5s ease, transform .1s, filter .2s
+    }
+
+    button.submit:hover {
+      background-position: 100% 0;
+      filter: brightness(1.06)
+    }
+
+    button.submit:active {
+      transform: translateY(1px)
+    }
+
+    button.submit:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px
+    }
+
+    .foot {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted)
+    }
+
+    .foot a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .foot a:hover {
+      border-color: var(--ink)
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      button.submit {
+        transition: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="scene"></canvas>
+  <div class="veil"></div>
+  <main class="stage">
+    <section class="card" aria-label="Sign in to Elementa">
+      <div class="brand">
+        <p class="eyebrow stagger"><b>Fire</b> &middot; <i>Water</i></p>
+        <h1 class="wordmark stagger">ELEMENTA</h1>
+        <p class="tagline stagger">Where opposites hold.</p>
+      </div>
+
+      <div class="toggle stagger" role="group" aria-label="Elemental balance">
+        <span class="ind" aria-hidden="true"></span>
+        <button type="button" aria-pressed="false">&#9651; Fire</button>
+        <button type="button" aria-pressed="true">Balance</button>
+        <button type="button" aria-pressed="false">Water &#9661;</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field stagger">
+          <label for="email">Email</label>
+          <div class="inwrap"><input id="email" name="email" type="email" autocomplete="email"
+              placeholder="you@element.io" /></div>
+        </div>
+        <div class="field stagger">
+          <label for="password">Password</label>
+          <div class="inwrap">
+            <input id="password" name="password" type="password" autocomplete="current-password"
+              placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" />
+            <button type="button" class="peek" id="peek" aria-label="Show password">SHOW</button>
+          </div>
+        </div>
+        <div class="row stagger">
+          <label class="check"><input type="checkbox" id="remember" /> Keep me signed in</label>
+          <a class="link" href="#">Forgot your password?</a>
+        </div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        <button type="submit" class="submit stagger" id="submit">Sign in</button>
+      </form>
+      <p class="foot stagger">New here? <a href="#">Create an account</a></p>
+    </section>
+  </main>
+
+  <script>
+    /* ===================== Three.js: fire + water + particles ===================== */
+    const canvas = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const DPR = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(DPR);
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 2);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const uniforms = {
+      u_time: { value: 0 },
+      u_res: { value: new THREE.Vector2(1, 1) },
+      u_mouse: { value: new THREE.Vector2(0.5, 0.5) },
+      u_ignite: { value: 0 },
+      u_balance: { value: 0 }   // -1 fire ... 0 balance ... +1 water
+    };
+
+    const vert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const frag = `
+  precision highp float;
+  varying vec2 vUv;
+  uniform float u_time, u_ignite, u_balance;
+  uniform vec2  u_res, u_mouse;
+  float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+  float noise(vec2 p){
+    vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+    float a=hash(i),b=hash(i+vec2(1.,0.)),c=hash(i+vec2(0.,1.)),d=hash(i+vec2(1.,1.));
+    return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);
+  }
+  float fbm(vec2 p){ float v=0.,a=.5; for(int i=0;i<6;i++){ v+=a*noise(p); p*=2.02; a*=.5; } return v; }
+  vec3 fire(vec2 uv,float t,float boost){
+    vec2 p=uv;
+    float warp=fbm(vec2(p.x*2.2,p.y*2.2-t*.9));
+    float n=fbm(vec2(p.x*3.2+warp,p.y*2.6-t*1.6)+warp);
+    float grad=1.0-uv.y;
+    float f=pow(n*grad*(1.9+boost),1.5);
+    float ep=hash(floor(vec2(uv.x*26.,uv.y*12.-t*2.)));
+    float emb=smoothstep(.985,1.,ep)*grad;
+    vec3 col=vec3(0.);
+    col+=vec3(1.,.13,.02)*smoothstep(.14,.55,f);
+    col+=vec3(1.,.55,.06)*smoothstep(.40,.90,f);
+    col+=vec3(1.,.93,.68)*smoothstep(.78,1.25,f);
+    col+=vec3(1.,.7,.35)*emb*1.2;
+    return col;
+  }
+  vec3 water(vec2 uv,float t,float boost){
+    vec2 p=uv*vec2(3.4,3.4);
+    float c=fbm(p+vec2(t*.28,-t*.20));
+    c+=.35*sin(p.x*4.+t*1.4+fbm(p)*3.);
+    c=pow(clamp(c,0.,1.5),2.);
+    vec3 deep=vec3(.008,.045,.11),mid=vec3(0.,.42,.72),bright=vec3(.36,.95,1.);
+    vec3 col=mix(deep,mid,clamp(c,0.,1.));
+    col+=bright*pow(c,3.)*(1.4+boost);
+    col+=vec3(0.,.28,.5)*(1.0-uv.y)*.22;
+    float bub=hash(floor(vec2(uv.x*30.,uv.y*14.+t*1.6)));
+    col+=bright*smoothstep(.99,1.,bub)*uv.y*.8;
+    return col;
+  }
+  void main(){
+    vec2 uv=vUv;
+    float aspect=u_res.x/max(u_res.y,1.);
+    vec2 auv=vec2(uv.x*aspect,uv.y);
+    float t=u_time;
+    vec2 m=u_mouse; m.x*=aspect;
+    float glow=smoothstep(.42,0.,distance(auv,m));
+    float fBoost=glow*.8+u_ignite*1.2+max(0.,-u_balance)*.7;
+    float wBoost=glow*.8+u_ignite*1.2+max(0., u_balance)*.7;
+    vec3 f=fire(auv,t,fBoost);
+    vec3 w=water(auv,t,wBoost);
+    float seam=0.5+u_balance*0.30+(fbm(vec2(uv.y*4.+3.1,t*.45))-0.5)*0.07;
+    float mx=smoothstep(seam-.045,seam+.045,uv.x);
+    vec3 col=mix(f,w,mx);
+    float edge=1.0-smoothstep(0.,.06,abs(uv.x-seam));
+    float steam=edge*(.35+.25*fbm(vec2(uv.x*8.,uv.y*6.-t*1.3)));
+    col+=vec3(.85,.78,.72)*steam*(.5+u_ignite);
+    col+=vec3(1.,.9,.8)*edge*u_ignite*1.5;
+    col*=0.55+0.45*smoothstep(0.,.35,uv.y)*(1.0-.4*abs(uv.x-.5));
+    gl_FragColor=vec4(col,1.0);
+  }
+`;
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms }));
+    bg.position.z = -0.5;
+    scene.add(bg);
+
+    /* ---- soft round sprite for particles ---- */
+    function discTexture() {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.4, 'rgba(255,255,255,.5)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 64, 64); const tex = new THREE.CanvasTexture(c); return tex;
+    }
+    const SPRITE = discTexture();
+
+    const ptVert = `
+  attribute float aSize;
+  uniform float uPx;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position,1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = aSize * uPx;
+  }`;
+    const ptFrag = `
+  uniform vec3 uColor; uniform sampler2D uTex; uniform float uAlpha;
+  void main(){
+    vec4 s = texture2D(uTex, gl_PointCoord);
+    gl_FragColor = vec4(uColor, s.a * uAlpha);
+  }`;
+
+    function makeParticles(count, baseColor, side, sizeRange, speedRange, drift) {
+      const pos = new Float32Array(count * 3);
+      const size = new Float32Array(count);
+      const spd = new Float32Array(count);
+      const wob = new Float32Array(count);
+      const pha = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        const x = side < 0 ? -1.05 + Math.random() * 1.15 : -0.10 + Math.random() * 1.15; // biased to a side, overlaps at seam
+        pos[i * 3] = x;
+        pos[i * 3 + 1] = -1.15 + Math.random() * 2.3;
+        pos[i * 3 + 2] = 0.12;
+        size[i] = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
+        spd[i] = speedRange[0] + Math.random() * (speedRange[1] - speedRange[0]);
+        wob[i] = 0.6 + Math.random() * 1.8;
+        pha[i] = Math.random() * 6.28;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: baseColor.clone() }, uTex: { value: SPRITE }, uPx: { value: DPR }, uAlpha: { value: 1 } },
+        vertexShader: ptVert, fragmentShader: ptFrag,
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false
+      });
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+      return { points, geo, pos, spd, wob, pha, base: baseColor.clone(), side, drift };
+    }
+
+    const embers = makeParticles(260, new THREE.Color(1.0, 0.55, 0.16), -1, [3, 9], [0.16, 0.42], 0.0012);
+    const bubbles = makeParticles(220, new THREE.Color(0.4, 0.85, 1.0), +1, [2, 7], [0.10, 0.30], 0.0022);
+
+    function updateParticles(sys, dt, time, balance) {
+      const arr = sys.pos;
+      const flow = reduceMotion ? 0.15 : 1.0;
+      for (let i = 0; i < sys.spd.length; i++) {
+        let y = arr[i * 3 + 1] + sys.spd[i] * dt * flow;
+        let x = arr[i * 3] + Math.sin(time * sys.wob[i] + sys.pha[i]) * sys.drift * flow;
+        if (y > 1.18) { y = -1.18; x = sys.side < 0 ? -1.05 + Math.random() * 1.15 : -0.10 + Math.random() * 1.15; }
+        arr[i * 3] = x;
+        arr[i * 3 + 1] = y;
+      }
+      sys.geo.attributes.position.needsUpdate = true;
+      // dominant element's particles glow brighter, the other recedes (but never vanishes)
+      const dom = sys.side < 0 ? (-balance) : (balance);
+      const scale = 0.42 + 0.58 * Math.min(1, Math.max(0, dom * 0.5 + 0.5));
+      sys.points.material.uniforms.uColor.value.copy(sys.base).multiplyScalar(scale);
+    }
+
+    function resize() {
+      const w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      uniforms.u_res.value.set(w, h);
+    }
+    window.addEventListener('resize', resize); resize();
+
+    const targetM = new THREE.Vector2(0.5, 0.5);
+    function point(x, y) { targetM.set(x / window.innerWidth, 1.0 - y / window.innerHeight); }
+    window.addEventListener('mousemove', e => point(e.clientX, e.clientY));
+    window.addEventListener('touchmove', e => { if (e.touches[0]) point(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = uniforms.u_time.value += reduceMotion ? dt * 0.15 : dt;
+      uniforms.u_mouse.value.lerp(targetM, 0.06);
+      uniforms.u_ignite.value = Math.max(0, uniforms.u_ignite.value - dt * 1.6);
+      const bal = uniforms.u_balance.value;
+      updateParticles(embers, dt, t, bal);
+      updateParticles(bubbles, dt, t, bal);
+      renderer.render(scene, camera);
+    }
+    loop();
+
+    /* ===================== anime.js: orchestration ===================== */
+    const hasAnime = typeof anime !== 'undefined';
+
+    // entrance
+    (function entrance() {
+      const els = [...document.querySelectorAll('.stagger')];
+      if (!hasAnime || reduceMotion) return;                 // graceful: elements already visible
+      els.forEach(e => { e.style.opacity = 0; e.style.transform = 'translateY(14px)'; });
+      anime({ targets: els, opacity: [0, 1], translateY: [14, 0], delay: anime.stagger(70, { start: 240 }), duration: 760, easing: 'easeOutExpo' });
+      anime({
+        targets: '.card', boxShadow: [
+          '0 0 0 1px rgba(0,0,0,.4),0 30px 80px -20px rgba(0,0,0,.8),0 0 0px 0 rgba(255,120,40,0),0 0 0px 0 rgba(40,140,255,0)',
+          '0 0 0 1px rgba(0,0,0,.4),0 30px 80px -20px rgba(0,0,0,.8),0 0 60px -20px rgba(255,120,40,.35),0 0 60px -20px rgba(40,140,255,.35)'
+        ], duration: 1400, easing: 'easeOutQuad'
+      });
+    })();
+
+    /* ===================== Elemental balance control ===================== */
+    const tgBtns = [...document.querySelectorAll('.toggle button')];
+    const ind = document.querySelector('.toggle .ind');
+    const balanceValues = [-0.62, 0, 0.62];
+
+    function setBalance(target) {
+      if (hasAnime && !reduceMotion) {
+        anime({ targets: uniforms.u_balance, value: target, duration: 1100, easing: 'easeInOutQuart' });
+      } else {
+        uniforms.u_balance.value = target;
+      }
+    }
+    function moveIndicator(i) {
+      if (hasAnime && !reduceMotion) {
+        anime({ targets: ind, translateX: (i * 100) + '%', duration: 620, easing: 'easeOutElastic(1,.72)' });
+      } else {
+        ind.style.transform = 'translateX(' + (i * 100) + '%)';
+      }
+    }
+    function select(i) {
+      tgBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+      moveIndicator(i);
+      setBalance(balanceValues[i]);
+    }
+    tgBtns.forEach((b, i) => b.addEventListener('click', () => select(i)));
+    select(1);
+
+    /* ===================== Form ===================== */
+    const form = document.getElementById('loginForm');
+    const email = document.getElementById('email');
+    const pass = document.getElementById('password');
+    const msg = document.getElementById('msg');
+    const peek = document.getElementById('peek');
+    const submit = document.getElementById('submit');
+
+    peek.addEventListener('click', () => {
+      const showing = pass.type === 'text';
+      pass.type = showing ? 'password' : 'text';
+      peek.textContent = showing ? 'SHOW' : 'HIDE';
+      peek.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+    function say(text, ok) { msg.textContent = text; msg.classList.toggle('ok', !!ok); msg.classList.add('show'); }
+    function shake(el) { if (hasAnime && !reduceMotion) anime({ targets: el, translateX: [0, -7, 6, -4, 3, 0], duration: 400, easing: 'easeInOutSine' }); }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!/\S+@\S+\.\S+/.test(email.value.trim())) { say('Enter a valid email to continue.', false); shake(email.closest('.field')); email.focus(); return; }
+      if (pass.value.length < 6) { say('Password needs at least 6 characters.', false); shake(pass.closest('.field')); pass.focus(); return; }
+      uniforms.u_ignite.value = 1.0;
+      submit.textContent = 'Balancing...';
+      say('Elements aligned - welcome back.', true);
+      if (hasAnime && !reduceMotion) { anime({ targets: '.card', scale: [1, 1.015, 1], duration: 700, easing: 'easeOutQuad' }); }
+      setTimeout(() => { submit.textContent = 'Sign in'; }, 1800);
+    });
+  </script>
+</body>
+
+</html>
